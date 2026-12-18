@@ -536,6 +536,34 @@ int Scene_CharSelect(void)
                 UI_RenderInputField(0x11d, iVar9 + 0xb4, 0);
             UI_RenderText(0x11d, iVar9 + 200, DAT_07d2b494 + (DAT_07abf20c & 0xff) * 300, (LPSIZE)0x0, '\0', 0);
 
+            // SOLO ADDITION: starting stats and a short description for the
+            // class picked with the arrows, drawn in the empty lower box.
+            // Stats match Data/Character/DefaultClassInfo.txt.
+            {
+                struct ClassInfo { int str, agi, vit, ene, hp, mp; const char* l1; const char* l2; };
+                static const ClassInfo kInfo[4] = {
+                    { 18, 18, 15, 30,  60, 60, "Mage: strong area spells,",     "low HP. Uses Energy." },
+                    { 28, 20, 25, 10, 110, 20, "Melee fighter, high HP.",       "Easiest class to start." },
+                    { 22, 25, 20, 15,  80, 30, "Archer: bows and buffs,",       "can heal and shield party." },
+                    { 26, 26, 26, 26, 110, 60, "Sword and magic hybrid.",       "Needs a level 220 character." },
+                };
+                const unsigned cls = DAT_07abf20c & 0xff;
+                if (cls < 4) {
+                    const ClassInfo& ci = kInfo[cls];
+                    char line[64];
+                    const DWORD savedColor = DAT_00559c78;
+                    DAT_00559c78 = 0xff50c8ff;   // gold (ABGR)
+                    wsprintfA(line, "STR %d  AGI %d  VIT %d  ENE %d", ci.str, ci.agi, ci.vit, ci.ene);
+                    UI_RenderText(0xf2, iVar9 + 0xf1, line, (LPSIZE)0x0, '\0', 0);
+                    wsprintfA(line, "HP %d   MP %d", ci.hp, ci.mp);
+                    UI_RenderText(0xf2, iVar9 + 0xfd, line, (LPSIZE)0x0, '\0', 0);
+                    DAT_00559c78 = 0xffd2e6ff;   // cream, same as the name field
+                    UI_RenderText(0xf2, iVar9 + 0x10b, ci.l1, (LPSIZE)0x0, '\0', 0);
+                    UI_RenderText(0xf2, iVar9 + 0x118, ci.l2, (LPSIZE)0x0, '\0', 0);
+                    DAT_00559c78 = savedColor;
+                }
+            }
+
             GL_End2D();
             GL_PopMatrixAll();
 
