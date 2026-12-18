@@ -111,7 +111,8 @@ if ($objFiles.Count -eq 0) {
 }
 
 $objsTxt = Join-Path $ProofDir "login-objs.txt"
-$objPaths = $objFiles | ForEach-Object { $_.FullName.Replace('\', '/') }
+# Quote each path: emcc splits response-file lines on spaces (e.g. "D:\Claude Pro").
+$objPaths = $objFiles | ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' }
 [IO.File]::WriteAllLines($objsTxt, $objPaths)
 
 # --- 5. Link WebAssembly Client ---

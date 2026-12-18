@@ -568,6 +568,19 @@ int main(void) {
     if (lpString_07d4aed4[0] == 0) strcpy(lpString_07d4aed4, "OK");
     if (lpString_07d4b000[0] == 0) strcpy(lpString_07d4b000, "Cancel");
 
+    // Class name table read by the create-character panel. WinMain.cpp fills it
+    // on desktop, but it is not linked here, so the panel showed no class name.
+    {
+        extern char DAT_07d2b494[9000];
+        static const char* kClassNames[7] = {
+            "Dark Wizard", "Dark Knight", "Fairy Elf", "Magic Gladiator",
+            "Soul Master", "Blade Knight", "Muse Elf"
+        };
+        for (int i = 0; i < 7; ++i)
+            if (DAT_07d2b494[i * 300] == 0)
+                lstrcpynA(DAT_07d2b494 + i * 300, kClassNames[i], 300);
+    }
+
     // ── 6 Solo Difficulty Realms (Classic + FUN) ─────────────────────────────
     memset(DAT_083a45d8, 0, sizeof(DAT_083a45d8));
     ServerSelectHi = (DWORD)-1;
